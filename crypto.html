@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spy Cipher Tool</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+  h1 { color: #333; }
+  textarea, input { width: 100%; font-size: 1em; margin: 10px 0; padding: 10px; }
+  button { padding: 10px 20px; font-size: 1em; margin: 5px 0; cursor: pointer; }
+  .output { background: #fff; padding: 10px; border: 1px solid #ccc; min-height: 50px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Spy Cipher Tool</h1>
+<label>Message:</label>
+<textarea id="message" rows="4" placeholder="Type your message here"></textarea>
+<label>Keyword:</label>
+<input type="text" id="keyword" placeholder="Enter keyword">
+<button onclick="encrypt()">Encrypt</button>
+<button onclick="decrypt()">Decrypt</button>
+<h3>Output:</h3>
+<div id="output" class="output"></div>
+
+<script>
+const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?:;-'; // 44 characters including space
+
+function preprocess(text) {
+  return text.toUpperCase();
+}
+
+function encrypt() {
+  const msg = preprocess(document.getElementById('message').value);
+  const key = preprocess(document.getElementById('keyword').value);
+  if (!key) { alert('Enter a keyword'); return; }
+  let out = '';
+  let keyIndex = 0;
+  for (let i = 0; i < msg.length; i++) {
+    const char = msg[i];
+    const charPos = charset.indexOf(char);
+    if (charPos === -1) { out += char; continue; } // keep unknown chars as-is
+    const keyChar = key[keyIndex % key.length];
+    const keyPos = charset.indexOf(keyChar);
+    const encPos = (charPos + keyPos) % charset.length;
+    out += charset[encPos];
+    keyIndex++;
+  }
+  document.getElementById('output').textContent = out;
+}
+
+function decrypt() {
+  const msg = preprocess(document.getElementById('message').value);
+  const key = preprocess(document.getElementById('keyword').value);
+  if (!key) { alert('Enter a keyword'); return; }
+  let out = '';
+  let keyIndex = 0;
+  for (let i = 0; i < msg.length; i++) {
+    const char = msg[i];
+    const charPos = charset.indexOf(char);
+    if (charPos === -1) { out += char; continue; }
+    const keyChar = key[keyIndex % key.length];
+    const keyPos = charset.indexOf(keyChar);
+    let decPos = (charPos - keyPos) % charset.length;
+    if (decPos < 0) decPos += charset.length;
+    out += charset[decPos];
+    keyIndex++;
+  }
+  document.getElementById('output').textContent = out;
+}
+</script>
+</body>
+</html>
