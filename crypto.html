@@ -23,49 +23,56 @@
 <div id="output" class="output"></div>
 
 <script>
-const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?:;-'; // 44 characters including space
+const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?:;-';
 
-function preprocess(text) {
-  return text.toUpperCase();
+function transform(message, keyword, direction) {
+  if (!keyword) {
+    alert('Enter a keyword');
+    return '';
+  }
+
+  let output = '';
+  let keyIndex = 0;
+
+  for (let i = 0; i < message.length; i++) {
+    const char = message[i];
+    const charPos = charset.indexOf(char);
+
+    if (charPos === -1) {
+      output += char;
+      continue;
+    }
+
+    const keyChar = keyword[keyIndex % keyword.length];
+    const keyPos = charset.indexOf(keyChar);
+
+    if (keyPos === -1) {
+      output += char;
+      continue;
+    }
+
+    const shift = direction === 'encrypt' ? keyPos : -keyPos;
+    const newPos = (charPos + shift + charset.length) % charset.length;
+
+    output += charset[newPos];
+    keyIndex++;
+  }
+
+  return output;
 }
 
 function encrypt() {
-  const msg = preprocess(document.getElementById('message').value);
-  const key = preprocess(document.getElementById('keyword').value);
-  if (!key) { alert('Enter a keyword'); return; }
-  let out = '';
-  let keyIndex = 0;
-  for (let i = 0; i < msg.length; i++) {
-    const char = msg[i];
-    const charPos = charset.indexOf(char);
-    if (charPos === -1) { out += char; continue; } // keep unknown chars as-is
-    const keyChar = key[keyIndex % key.length];
-    const keyPos = charset.indexOf(keyChar);
-    const encPos = (charPos + keyPos) % charset.length;
-    out += charset[encPos];
-    keyIndex++;
-  }
-  document.getElementById('output').textContent = out;
+  const msg = document.getElementById('message').value;
+  const key = document.getElementById('keyword').value;
+  document.getElementById('output').textContent =
+    transform(msg, key, 'encrypt');
 }
 
 function decrypt() {
-  const msg = preprocess(document.getElementById('message').value);
-  const key = preprocess(document.getElementById('keyword').value);
-  if (!key) { alert('Enter a keyword'); return; }
-  let out = '';
-  let keyIndex = 0;
-  for (let i = 0; i < msg.length; i++) {
-    const char = msg[i];
-    const charPos = charset.indexOf(char);
-    if (charPos === -1) { out += char; continue; }
-    const keyChar = key[keyIndex % key.length];
-    const keyPos = charset.indexOf(keyChar);
-    let decPos = (charPos - keyPos) % charset.length;
-    if (decPos < 0) decPos += charset.length;
-    out += charset[decPos];
-    keyIndex++;
-  }
-  document.getElementById('output').textContent = out;
+  const msg = document.getElementById('message').value;
+  const key = document.getElementById('keyword').value;
+  document.getElementById('output').textContent =
+    transform(msg, key, 'decrypt');
 }
 </script>
 </body>
